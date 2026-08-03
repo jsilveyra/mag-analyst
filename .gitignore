@@ -1,4 +1,5 @@
 *.asv
+debug.log
 
 # Local-only, not shared via git
 /.agents/
