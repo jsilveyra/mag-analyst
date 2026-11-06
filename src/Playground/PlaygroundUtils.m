@@ -798,6 +798,15 @@ classdef PlaygroundUtils
             ok = true;
         end
 
+        function msg = minor_convergence_warning(info, max_repetitions, rel_tol)
+            %MINOR_CONVERGENCE_WARNING Names the tips that used up their
+            %   loops. The cap is per tip, so info.cycles_simulated (a total
+            %   over all tips) says nothing about it.
+            tips = strjoin(compose("%.5g", info.unconverged_tips), ", ");
+            msg = sprintf("Warning: Htip = %s A/m did not converge in %d loops (last change %.2g%%, tolerance %.2g%%); raise 'Max. repetitions' or the tolerance.", ...
+                tips, max_repetitions, 100 * max(info.unconverged_changes), 100 * rel_tol);
+        end
+
         function run_playground_minor_loop(app, notify)
             if nargin < 2 || isempty(notify)
                 notify = true;
@@ -836,7 +845,8 @@ classdef PlaygroundUtils
                 PlaygroundUtils.set_simulation(app, Hsim, Msim, info);
                 app.plot_playground();
                 if notify && info.stop_criterion == "Until convergence" && ~info.converged
-                    app.write_message("Warning: not converged within " + info.cycles_simulated + " cycle(s) at one or more tips; raise 'Max. repetitions' or the tolerance.");
+                    app.write_message(PlaygroundUtils.minor_convergence_warning(info, ...
+                        app.MaxrepetitionsEditField_2.Value, app.ReltoleranceEditField_5.Value));
                 end
             catch
                 PlaygroundUtils.clear_simulation(app);

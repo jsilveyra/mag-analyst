@@ -43,7 +43,9 @@ function [Hmod, Mmod, info] = solve_ja_minor_loop_playground( ...
         'branch_starts', [], ...
         'tip_starts', [], ...
         'tip_ends', [], ...
-        'tip_last_loop_starts', []);
+        'tip_last_loop_starts', [], ...
+        'unconverged_tips', [], ...
+        'unconverged_changes', []);
     all_tips_converged = true;
 
     segments_H = {};
@@ -85,6 +87,7 @@ function [Hmod, Mmod, info] = solve_ja_minor_loop_playground( ...
             max_cycles = repetitions;
         end
         tip_converged = false;
+        tip_change = NaN;
         for cycle = 1:max_cycles
             last_loop_start_index = next_start_index;
             [Hleft, Mleft] = solve_ja_monotonic(Htip, -Htip, current_positive_M, params, -1, opts);
@@ -105,7 +108,8 @@ function [Hmod, Mmod, info] = solve_ja_minor_loop_playground( ...
 
             if stop_criterion == "Until convergence"
                 rel_base = max(abs(previous_cycle_end), eps);
-                if abs(current_positive_M - previous_cycle_end) / rel_base < rel_tol
+                tip_change = abs(current_positive_M - previous_cycle_end) / rel_base;
+                if tip_change < rel_tol
                     tip_converged = true;
                     break;
                 end
@@ -114,6 +118,8 @@ function [Hmod, Mmod, info] = solve_ja_minor_loop_playground( ...
         end
         if stop_criterion == "Until convergence" && ~tip_converged
             all_tips_converged = false;
+            info.unconverged_tips(end + 1) = Htip; %#ok<AGROW>
+            info.unconverged_changes(end + 1) = tip_change; %#ok<AGROW>
         end
 
         previous_positive_tip = Htip;
