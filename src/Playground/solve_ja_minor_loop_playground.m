@@ -118,7 +118,7 @@ function [Hmod, Mmod, info] = solve_ja_minor_loop_playground( ...
 
         previous_positive_tip = Htip;
         info.tip_starts(end + 1) = tip_start_index; %#ok<AGROW>
-        info.tip_ends(end + 1) = next_start_index - 1; %#ok<AGROW>
+        info.tip_ends(end + 1) = next_start_index; %#ok<AGROW>
         info.tip_last_loop_starts(end + 1) = last_loop_start_index; %#ok<AGROW>
     end
 
