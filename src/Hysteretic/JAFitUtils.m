@@ -57,7 +57,16 @@ classdef JAFitUtils
                 p.(pname) = x(i);
             end
             if isfield(mask, 'k_dependent') && mask.k_dependent
-                p.k = estimate_k_fn(p);
+                % A trial point where k cannot be derived from the coercive
+                % point (e.g. a = 0 on its lower bound: Ms/a * L'(-Hc/a) =
+                % Inf*0) gets k = NaN, which JAFitter's objective scores as
+                % its BIG penalty (no residuals for DFO-LS). Until 2026-12-07
+                % the error escaped and aborted the whole fit.
+                try
+                    p.k = estimate_k_fn(p);
+                catch
+                    p.k = NaN;
+                end
             end
         end
 
