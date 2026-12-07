@@ -64,19 +64,17 @@ classdef HystereticUtils
             % Input tab's unit dropdowns from): convert the raw imported
             % columns to base units (A/m), extract the measured descending
             % (left) and ascending (right) branches AS MEASURED (every
-            % point, no resampling -- since 2026-09-19; before, each branch
-            % was resampled to the Input tab's N points uniformly in arc
-            % length, which only the anhysteretic curve needs), and join
+            % point, no resampling: only the anhysteretic curve is resampled
+            % to the Input tab's N points), and join
             % them into a closed cycle running from the positive corner
             % down the left branch, through the negative corner and back up
             % the right branch. Keeping this one copy means the demo's data
             % cycle is byte-for-byte the app's.
             %
-            % Both branches are the MEASURED ones. Until 2026-09-18 the right
-            % branch was the point reflection of the left (H_right = -H_left,
-            % M_right = -M_left), so the "Entire loop" fitting region compared
-            % the model against a cycle that was antisymmetric by construction
-            % and any asymmetry of the measured loop was invisible to the fit.
+            % Both branches are the MEASURED ones. Taking the right branch as
+            % the point reflection of the left (H_right = -H_left, M_right =
+            % -M_left) would make the cycle antisymmetric by construction and
+            % hide any asymmetry of the measured loop from the fit.
             [H_conv, M_conv] = UnitConvertor().convert_H_M(H_raw, H_unit, M_raw, M_unit);
 
             [H_left, M_left] = extract_left_branch(H_conv, M_conv);
@@ -572,9 +570,8 @@ classdef HystereticUtils
             %   square is compute_ja_left_branch_error_core's J. Continuous
             %   Diagonal (the default): the signed point-to-loop distances.
             %   Sampled Diagonal, Vertical, Horizontal: the per-branch
-            %   residuals of pooled_branch_error, concatenated (since
-            %   2026-09-25; before, these three returned [] and DFO-LS
-            %   stopped at its seed). [] when the point cannot be scored.
+            %   residuals of pooled_branch_error, concatenated. [] when the
+            %   point cannot be scored.
             r = [];
             switch string(error_type)
                 case "Diagonal (H, continuous)"
@@ -649,10 +646,8 @@ classdef HystereticUtils
             % pooled_branch_error. Every measured point of the loop thus
             % enters the objective exactly once, with the same normalization
             % on both branches (both share the +-Htip corners, so max|H| and
-            % max|M| are the same per branch as over the whole loop). Until
-            % 2026-09-18 these three metrics silently dropped the ascending
-            % branch instead, turning "Entire loop" into "Left branch only"
-            % for them. (For the "Left branch only" fitting region every
+            % max|M| are the same per branch as over the whole loop), so no
+            % branch is dropped. (For the "Left branch only" fitting region every
             % input is already a single descending branch, so the split
             % finds no ascending branch and the pooling is a no-op.)
             BIG = 1e6;
@@ -1079,7 +1074,7 @@ classdef HystereticUtils
 
             [Mleft, idx_sort] = sort(Mleft, 'ascend');
             Hleft = Hleft(idx_sort);
-            % Measured branches (no resampling since 2026-09-19) can repeat
+            % Measured branches (not resampled) can repeat
             % an M value; interp1 needs a strictly increasing grid.
             [Mleft, idx_unique] = unique(Mleft, 'stable');
             Hleft = Hleft(idx_unique);

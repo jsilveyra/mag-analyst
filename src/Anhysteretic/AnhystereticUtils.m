@@ -13,7 +13,7 @@ classdef AnhystereticUtils
     methods (Static)
         % ---------------------------------------------------------------
         % Linear term (component 0, M0 = chi0*H) and the physical-table
-        % Fit columns (added 2026-10-03). The linear term is the FIRST row
+        % Fit columns. The linear term is the FIRST row
         % of the mathematical-parameters table (row type "chi0"); its value
         % lives in app.fitted_parameter_values like every other row, and is
         % the one row still editable when 'Constrained by n data points' is
@@ -613,8 +613,8 @@ classdef AnhystereticUtils
             seed = [mp.Ms(:).', mp.alpha(:).', mp.a(:).'];
 
             % Unbounded: pass +/-Inf, which minimize() leaves untransformed
-            % (until 2026-09-19 a finite 1e12 stand-in was used, which forced
-            % its asin bound transform and needed a cap in fit_physical.m).
+            % (a finite stand-in such as 1e12 would force its asin bound
+            % transform, which loses the seed to cancellation).
             % Which parameters are fitted: the Fit columns of the physical
             % table (unticked = held at its value, excluded from the solver).
             fit_lb = -Inf(3*n, 1);
@@ -787,10 +787,9 @@ classdef AnhystereticUtils
         end
 
         function label = select_a_default()
-            % 'low' since 2026-09-25 ('auto (low)' 2026-09-24 only): on the
-            % benchmark loops the auto switch improved the anhysteretic fit
-            % but not the JA fits seeded from it (Americo's BOBYQA fit got
-            % worse), so the switch is opt-in.
+            % 'low' by default: on the test loops the auto switch improved
+            % the anhysteretic fit but not always the JA fits seeded from it
+            % (one of them got worse), so the switch is opt-in.
             label = 'low';
         end
 

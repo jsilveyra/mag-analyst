@@ -16,14 +16,9 @@ classdef ErrorCalculator
 %             span exactly [0, 1] along X, the same extent Y/max|Y| gives
 %             them along Y, so the Diagonal and Horizontal metrics weight
 %             field and magnetization misfit equally and independently of
-%             the numerical value of H. Until 2026-09-18 X was the bare
-%             log(H) (H in A/m), which the subclasses then scaled by
-%             max|log(H)|: that made the field axis extent
-%             log(Hmax/Hmin)/max|log H|, i.e. anywhere from ~0.7 to ~0.3 of
-%             the magnetization axis on the bundled datasets depending on
-%             where H = 1 A/m fell -- an arbitrary, unit-dependent weight.
-%             Vertical errors are unaffected by this change (affine in X);
-%             Horizontal and Diagonal (logH) errors are rescaled.
+%             the numerical value of H. (The bare log(H), scaled by
+%             max|log(H)|, would give the field axis an extent that depends
+%             on where H = 1 A/m falls: an arbitrary, unit-dependent weight.)
 %     false - X = H directly, restricted to finite (H, M) pairs. Used for
 %             the Jiles-Atherton hysteretic branch, where H spans
 %             [-Htip, +Htip] through zero and a log transform does not apply.

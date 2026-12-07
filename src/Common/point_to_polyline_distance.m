@@ -7,9 +7,8 @@ function d = point_to_polyline_distance(points, polyline, chunk)
 %   distance2curve(polyline, points, 'linear') (src/lib/distance2curve), to
 %   rounding, but computed in chunks of `chunk` points (default 256) so the
 %   N x (M-1) intermediate arrays stay cache-sized: for the ~1600-point
-%   measured cycles the Hysteretic fit compares since 2026-09-19 this is
-%   several times faster than distance2curve, which allocates the full
-%   N x M temporaries (2026-09-19 profile: 218 ms -> see get_continuous_error).
+%   measured cycles the Hysteretic fit compares this is several times
+%   faster than distance2curve, which allocates the full N x M temporaries.
 %
 %   Non-finite points give NaN. Degenerate (zero-length) segments are
 %   treated as their end point.

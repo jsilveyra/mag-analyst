@@ -8,9 +8,8 @@ function [Hmod, Mmod, info] = solve_ja_hysteretic_region( ...
 %   +Htip -> -Htip, started from the data tip magnetization Mtip ("Tip
 %   point") or from the model's own tip magnetization after the first
 %   magnetization curve (0,0) -> +Htip ("Demagnetized", as in Conde
-%   Garrido et al., IEEE TMAG 2026). Until 2026-09-19 the start mode was
-%   ignored here (always the data tip) and the whole loop was integrated
-%   and then cut, at twice the cost.
+%   Garrido et al., IEEE TMAG 2026). Only that path is integrated, not the
+%   whole loop.
 %
 %   For "Entire loop", the function returns only the last simulated cycle.
 %   If the start mode is Demagnetized, the first magnetization branch is

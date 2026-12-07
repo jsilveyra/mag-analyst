@@ -16,10 +16,9 @@ function dMdH = ja_ode(H, M, p, delta)
 %     dMdH  : differential susceptibility dM/dH
 
     % No argument validation here on purpose: this is the ODE right-hand
-    % side, called ~1e4 times per simulated branch, and the isstruct/
-    % isfield/delta checks that used to sit here cost about as much as the
-    % arithmetic (2026-09-19 profile). A malformed p fails on the first
-    % field access below with an equally clear error.
+    % side, called ~1e4 times per simulated branch, and isstruct/isfield/
+    % delta checks would cost about as much as the arithmetic. A malformed p
+    % fails on the first field access below with an equally clear error.
     Heff = H + p.alpha .* M;
     [Manh, dManh_dHeff] = anhysteretic(Heff, p);
 

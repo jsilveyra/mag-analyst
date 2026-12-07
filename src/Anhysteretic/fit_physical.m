@@ -90,10 +90,9 @@ function [Ms, alpha, a, polish, chi0] = fit_physical(data_curve, seed, N, error_
     end
 
     % Per-parameter scale = |own seed| (clipped to the bounds), 1 below
-    % 1e-8 -- the same rule as fit.m and JAFitter. Until 2026-09-28 every
-    % component's Ms (alpha, a) shared the largest |seed| of its kind,
-    % but parameters of the same kind need not have the same order of
-    % magnitude across components.
+    % 1e-8 -- the same rule as fit.m and JAFitter. Each parameter has its
+    % own scale, not one per kind: parameters of the same kind need not
+    % have the same order of magnitude across components.
     scale = abs(min(max(seed, lb), ub));
     scale(scale < 1e-8) = 1;
     if k0
@@ -128,8 +127,7 @@ function [Ms, alpha, a, polish, chi0] = fit_physical(data_curve, seed, N, error_
     end
 
     % The residual vector whose root mean square is objective(y), for the
-    % DFO-LS solver (since 2026-09-25; before, "DFO-LS" ran BOBYQA here);
-    % [] where the point cannot be scored.
+    % DFO-LS solver; [] where the point cannot be scored.
     function r = residuals(y)
         try
             r = calculator_at(y .* scale).get_residuals();
@@ -150,10 +148,8 @@ function [Ms, alpha, a, polish, chi0] = fit_physical(data_curve, seed, N, error_
     yub = max(yb1, yb2);
 
     % Infinite bounds stay infinite: minimize() applies no transform to an
-    % unbounded variable, so no cap is needed (the former 1e6 cap existed
-    % only because the caller passed finite 1e12 stand-ins, whose asin
-    % transform lost the seed to cancellation; removed 2026-09-19 together
-    % with the stand-ins). A parameter may therefore grow without limit.
+    % unbounded variable, so no cap is needed. A parameter may therefore
+    % grow without limit.
 
     scaled_output_fcn = [];
     if ~isempty(output_fcn)

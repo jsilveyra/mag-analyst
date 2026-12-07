@@ -83,10 +83,8 @@ classdef JAFitter
                 % et al. 2026 (penalties only for k < 0, c < 0, c > 1): k = 0
                 % is the anhysteretic curve (solve_ja_monotonic), c = 0 the
                 % purely irreversible model, c = 1 the reversible one; the ODE
-                % and the k estimate are regular at both c limits. Until
-                % 2026-12-07 these three values were rejected although the
-                % bounds allow them, so fits whose c wanted 0 spent most of
-                % their evaluations on rejected points.
+                % and the k estimate are regular at both c limits, so a fit
+                % whose c tends to 0 can reach it.
                 if params.Ms <= 0 || params.a <= 0 || params.k < 0 || params.c < 0 || params.c > 1
                     J = BIG; return;
                 end
@@ -123,8 +121,8 @@ classdef JAFitter
             % A seed below 1e-8 in magnitude (e.g. alpha = 0) says nothing
             % about the parameter's scale: it gets 1 (unscaled, the default
             % typical magnitude of Dennis & Schnabel 1996, Sec. 7.1), as in
-            % fit.m and fit_physical.m. Until 2026-09-28 it got eps, which
-            % froze that parameter (every solver step ~1e-17 physical).
+            % fit.m and fit_physical.m (eps would freeze that parameter:
+            % every solver step ~1e-17 physical).
             % The seed is re-read at every Fit click, so a rerun rescales
             % by the previous result.
             if scale_by_seed
@@ -185,14 +183,12 @@ classdef JAFitter
                     yub = max(yb1, yb2);
 
                     % Infinite bounds are passed to the solver as they are.
-                    % Until 2026-09-19 they were capped at +/-1e6 (scaled
-                    % units) "to keep minimize()'s transform well
-                    % conditioned", which did the opposite: a one-sided
-                    % bound such as Ms >= Mtip became the two-sided
+                    % A finite cap (e.g. +/-1e6 in scaled units) would turn a
+                    % one-sided bound such as Ms >= Mtip into the two-sided
                     % [0.9, 1e6], which minimize() maps through
                     % asin(2*(y-lb)/(ub-lb) - 1) ~ asin(-1), the singular
-                    % end of the arcsine, so Nelder-Mead's first step threw
-                    % Ms hundreds of times off and the fit stalled near the
+                    % end of the arcsine, so Nelder-Mead's first step would
+                    % throw Ms hundreds of times off and the fit stall near the
                     % seed (Jiles 1992 synthetic loop: c 0.33, k 672
                     % instead of 0.1, 500). Left infinite, minimize() uses
                     % its sqrt transform for one-sided bounds and no

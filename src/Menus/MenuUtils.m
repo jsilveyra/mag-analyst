@@ -148,8 +148,8 @@ classdef MenuUtils
 
             s.number_components = app.number_components;
             s.select_a = app.TableParameters.Data.select_a_col;
-            % Linear term (component 0) and the physical-table Fit flags
-            % (2026-10-03); the chi0 value itself is a row of the fitted-
+            % Linear term (component 0) and the physical-table Fit flags;
+            % the chi0 value itself is a row of the fitted-
             % parameter table, saved below with the others.
             s.linear_term = AnhystereticUtils.linear_term_enabled(app);
             s.physical_fit_flags = AnhystereticUtils.physical_fit_flags(app);

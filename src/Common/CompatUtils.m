@@ -7,7 +7,7 @@
 % to construct at all (this is what "AllowEmpty is not a recognized
 % property" looks like on R2022a/b).
 %
-% Checked against the R2022b documentation (2026-09-24): of the properties
+% Checked against the R2022b documentation: of the properties
 % handled below, only NumericEditField AllowEmpty is missing in R2022b
 % (it arrived in R2023a). uifigure Icon (R2020b), the uitable selection
 % API and ColumnRearrangeable (R2022a), ColumnSortable, Label Interpreter

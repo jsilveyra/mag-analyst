@@ -87,8 +87,7 @@ function [Hcr, mcr, Hx, polish, chi0] = fit(data_curve, seed, N, select_a, error
     end
 
     % The residual vector whose root mean square is fit_parameters(x), for
-    % the DFO-LS solver (since 2026-09-25; before, "DFO-LS" ran BOBYQA
-    % here); [] where the point cannot be scored.
+    % the DFO-LS solver; [] where the point cannot be scored.
     function r = fit_residuals(x)
         try
             r = calculator_at(x).get_residuals();
@@ -127,8 +126,7 @@ function [Hcr, mcr, Hx, polish, chi0] = fit(data_curve, seed, N, select_a, error
         % so H_cr (~1e1-1e5 A/m) and m(H_cr) (~0.5) weigh equally in steps
         % and stopping tests. scale = |seed clipped to the bounds|, 1 where
         % that is below 1e-8: exactly bobyqa_mat's own internal scaling, so
-        % BOBYQA's path is unchanged to the last bit; Nelder-Mead was
-        % unscaled here until 2026-09-25.
+        % BOBYQA's path is unchanged to the last bit.
         x0c = min(max(seed(:), lb(:)), ub(:));
         scale = abs(x0c);
         scale(scale < 1e-8) = 1;

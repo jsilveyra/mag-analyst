@@ -12,13 +12,8 @@ classdef SolverUtils
     methods (Static)
         function code = solver_code_from_dropdown(value)
             %SOLVER_CODE_FROM_DROPDOWN Map a SolverDropDown/SolverDropDown_2
-            %   Value string to "prima", "nelder_mead" or "dfols" (DFO-LS,
-            %   offered only by the Hysteretic tab). Falls back to
-            %   "prima" (the default: on the Jiles 1992 synthetic loop and
-            %   the three published loops of the LMAG 2026 manuscript both
-            %   solvers reached the same lattice points after polishing,
-            %   BOBYQA in the shortest total time on every loop,
-            %   2026-09-21) for any unrecognised value.
+            %   Value string to "prima", "nelder_mead" or "dfols" (DFO-LS).
+            %   Falls back to "prima" (BOBYQA) for any unrecognised value.
             switch string(value)
                 case {"Nelder-Mead", "Nelder-Mead (minimize lib)"}
                     code = "nelder_mead";
@@ -70,8 +65,7 @@ classdef SolverUtils
             %   counts trial points visited, cached or not (info.visits), so
             %   the cache and the fmin stop change only the number of real
             %   evaluations (info.evals), never the path of the search or
-            %   its result (2026-09-25; before that date both counts were
-            %   the same number).
+            %   its result.
             %
             %   This is the local search of Kodek and Steiglitz for
             %   finite-wordlength filter design (IEEE Trans. Circuits Syst.
@@ -82,8 +76,7 @@ classdef SolverUtils
             %   variables"). Best-improvement rather than first-improvement:
             %   on the Jiles 1992 synthetic loop the exact ground truth was
             %   a 1-change neighbour of the rounded start, and a randomly
-            %   ordered first-improvement walk stepped away from it
-            %   (2026-09-21).
+            %   ordered first-improvement walk stepped away from it.
             %
             %   obj(x) must return +Inf (or any non-finite/huge value) for
             %   points it cannot evaluate; such points are never accepted.
@@ -314,7 +307,7 @@ classdef SolverUtils
             % "dfols": DFO-LS (src/Common/dfols_mat.m), a Gauss-Newton trust
             % region on the vector of per-point residuals whose root mean
             % square is obj -- solver_options.residual_fun, which every fit
-            % supplies since 2026-09-25 (JAFitter, fit.m, fit_physical.m:
+            % supplies (JAFitter, fit.m, fit_physical.m:
             % the metric's per-point residuals, ErrorCalculator.get_residuals).
             % Without it (a caller that passes none) "dfols" runs BOBYQA.
             if strcmp(solver, "dfols") && isfield(solver_options, 'residual_fun')
@@ -326,7 +319,7 @@ classdef SolverUtils
             if strcmp(solver, "nelder_mead")
                 % TolX acts on the seed-scaled variables (~1e-5 relative);
                 % TolFun is absolute on the objective (an RMS of normalized
-                % distances). Checked 2026-09-19 on the Jiles 1992 synthetic
+                % distances). Checked on the Jiles 1992 synthetic
                 % loop: lowering TolFun to 1e-8 changed nothing (same 207
                 % evaluations, same point), the stop is TolX.
                 options = optimset('MaxIter', 2000, 'MaxFunEvals', 1e4, ...
@@ -341,12 +334,12 @@ classdef SolverUtils
                 SolverUtils.note_eval_limit(n_evals, optimget(options, 'MaxFunEvals'));
             else
                 % rhoend is relative to the seed-scaled variables. 1e-4
-                % since 2026-09-19 (was 1e-6): the objective is evaluated
-                % through an adaptive ODE integration at RelTol 1e-7, whose
+                % rather than 1e-6: the objective is evaluated through an
+                % adaptive ODE integration at RelTol 1e-7, whose
                 % step-sequence noise makes parameter changes below ~1e-4
-                % relative unresolvable, so the last radius reductions were
-                % spent on noise -- same fitted parameters on the four LMAG
-                % 2026 benchmark loops, 10-50 % fewer evaluations.
+                % relative unresolvable, so smaller radii are spent on noise
+                % (same fitted parameters on four test loops, 10-50 % fewer
+                % evaluations).
                 prima_options = struct('rhoend', 1e-4);
                 for f = intersect(fieldnames(solver_options)', {'rhobeg', 'rhoend', 'npt', 'maxfun'})
                     prima_options.(f{1}) = solver_options.(f{1});
@@ -358,7 +351,7 @@ classdef SolverUtils
                 % interpolation model of a cone predicts steps that fail,
                 % so the trust region collapses and the solver stops early.
                 % obj^2 is a sum of squares, smooth at the minimum, with the
-                % same arg min. Checked 2026-09-19 on the Jiles 1992
+                % same arg min. Checked on the Jiles 1992
                 % synthetic loop: from the point where the plain objective
                 % stalled (c 0.18, k 547; truth 0.1, 500), the squared one
                 % recovered all five parameters in 291 evaluations.
@@ -385,13 +378,12 @@ classdef SolverUtils
             %   and are not passed to the solver. obj, output_fcn and
             %   solver_options.residual_fun keep seeing full vectors (same
             %   orientation as x0), so callers and the fit-progress tracker
-            %   are unchanged. Before 2026-10-03 held parameters were passed
-            %   to the solver inside a +/-1e-4 box around the seed: DFO-LS
-            %   then never shrank its trust radius to rhoend and used its
-            %   whole 400(n+1) budget on every run (SnGe re-fits: the same
-            %   minimum in ~100 evaluations instead of 2-4 x 4000), the
-            %   held values drifted by up to 1e-4, and every solver carried
-            %   dead dimensions. x has the shape of x0.
+            %   are unchanged. Held parameters passed to the solver inside a
+            %   narrow box around the seed instead would keep DFO-LS from
+            %   shrinking its trust radius to rhoend (it would use its whole
+            %   400(n+1) budget on every run), let the held values drift,
+            %   and leave every solver with dead dimensions. x has the shape
+            %   of x0.
             if nargin < 6, output_fcn = []; end
             if nargin < 7, solver = []; end
             if nargin < 8 || isempty(solver_options), solver_options = struct(); end

@@ -11,8 +11,8 @@ function s = signed_point_to_polyline_distance(points, polyline, chunk)
 %
 %   Used for the residual vector of the DFO-LS solver (dfols_mat, via
 %   DiagonalErrorCalculator.get_residuals); the fit objective itself is
-%   unchanged, since sum(s.^2) = sum(d.^2). Why signed (2026-09-25 trials on
-%   the LMAG 2026 benchmark loops): DFO-LS models each residual linearly,
+%   unchanged, since sum(s.^2) = sum(d.^2). Why signed: DFO-LS models each
+%   residual linearly,
 %   and an unsigned distance has a kink at zero, where the model curve
 %   crosses a data point; with the sign the residual is smooth there. Same
 %   polished fits either way, but fewer evaluations with the sign (e.g.

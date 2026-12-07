@@ -10,8 +10,7 @@ function error_calculator = make_error_calculator(error_type, data_H, data_M, mo
 %   dialog. The Diagonal metrics come in both planes: "(logH, ...)" uses
 %   use_log_h = true (normalized ln H, the curve's H>0 domain), "(H, ...)"
 %   the normalized linear plane H/Htip. Vertical and Horizontal use the
-%   linear plane (use_log_h = false) since 2026-09-25; before that they
-%   were evaluated in the logH plane only.
+%   linear plane (use_log_h = false).
 
     error_type = string(error_type);
     if (error_type == "Diagonal (H, sampled)")

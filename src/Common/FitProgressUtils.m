@@ -30,12 +30,11 @@ classdef FitProgressUtils
 %   nothing edited -- see check_and_remember_conditions) or starts a fresh
 %   history (anything changed since the last fit of that kind).
 %
-%   ONE popup window per app, reused by every fit (2026-09-28). It is
-%   created hidden on first use, shown by open(), hidden (never deleted) by
-%   close_popup/close and by its own close button, and deleted only when
-%   the app's main window is destroyed. Until then every fit deleted the
-%   previous popup and created a new one (4-5 per blind workflow), and
-%   deleting uifigures that hold uiaxes crashes MATLAB R2022b now and then
+%   ONE popup window per app, reused by every fit. It is created hidden
+%   on first use, shown by open(), hidden (never deleted) by close_popup/
+%   close and by its own close button, and deleted only when the app's
+%   main window is destroyed, because deleting uifigures that hold uiaxes
+%   (one per fit otherwise) crashes MATLAB R2022b now and then
 %   with heap corruption (0xc0000374): reproduced without any MagAnalyst
 %   code, create/plot/delete cycles died after ~15-110 cycles, while one
 %   reused window survived 150 fits.

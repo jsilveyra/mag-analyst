@@ -20,7 +20,7 @@ function [Manh, dManh_dHeff] = anhysteretic(Heff, p)
     h = Heff ./ p.a;
     % L(h) and L'(h) inlined from LangevinPrivate (same formulas, same
     % three-term Taylor switch at |h| <= 1e-3): the two Langevin() calls
-    % were half of the ODE right-hand side's cost (2026-09-19 profile).
+    % were half of the ODE right-hand side's cost.
     % Keep in sync with LangevinPrivate.L / .first_derivative.
     if abs(h) <= 0.001
         Lh = h/3 - (h^3)/45 + (2/945)*(h^5);

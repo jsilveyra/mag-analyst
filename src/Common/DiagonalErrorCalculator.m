@@ -48,7 +48,7 @@ classdef DiagonalErrorCalculator < ErrorCalculator
             %   vector of the DFO-LS solver. Continuous metric: the distance
             %   to the model polyline, signed by the side of the polyline the
             %   point lies on (signed_point_to_polyline_distance). Sampled
-            %   metric (since 2026-09-25): the triangle altitude of
+            %   metric: the triangle altitude of
             %   get_sampled_error, signed by the horizontal offset
             %   X_data - X_model(Y_data).
             [x_scale, y_scale] = obj.get_scales(obj.X, obj.Y);
@@ -79,9 +79,8 @@ classdef DiagonalErrorCalculator < ErrorCalculator
             % Exact point-to-polyline distance. point_to_polyline_distance
             % (src/Common) computes the same quantity as
             % distance2curve(model, data, 'linear') (src/lib/distance2curve,
-            % the reference implementation cited in the manuscript) to
-            % rounding, in cache-sized chunks: ~3x faster on the ~1600-point
-            % measured cycles fitted since 2026-09-19.
+            % the reference implementation) to rounding, in cache-sized
+            % chunks: ~3x faster on measured cycles of ~1600 points.
             model = [Xmod(:)/x_scale, Ymod(:)/y_scale];
             data = [Xdat(:)/x_scale, Ydat(:)/y_scale];
 
@@ -101,11 +100,10 @@ classdef DiagonalErrorCalculator < ErrorCalculator
 
     methods (Static, Access = private)
         function e = get_sampled_error_static(Xdat, Ydat, Xmod, Ymod, x_scale, y_scale)
-            % Vectorized (2026-09-19; was a per-point loop with two interp1
-            % calls each) and made safe for measured, non-resampled data:
+            % Vectorized, and safe for measured, non-resampled data:
             % interp1 needs strictly increasing sample grids, so both the
             % model (in Y) and the data (in X) are sorted and de-duplicated
-            % before use. Same arithmetic as before, point for point.
+            % before use.
             Xdat = Xdat(:); Ydat = Ydat(:);
             [Ymod_u, Xmod_u] = ErrorCalculator.sorted_unique(Ymod(:), Xmod(:));
             [Xdat_u, Ydat_u] = ErrorCalculator.sorted_unique(Xdat, Ydat);

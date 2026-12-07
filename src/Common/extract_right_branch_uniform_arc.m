@@ -12,11 +12,9 @@ function [H_right, M_right] = extract_right_branch_uniform_arc(H_in, M_in, numbe
 %   under the reflection) and the resampling are exactly those of the left
 %   branch, and the two branches of a cycle are sampled the same way.
 %
-%   Used by HystereticUtils.build_ja_data_cycle_core, which since
-%   2026-09-18 assembles the "Entire loop" data cycle from the two measured
-%   branches (before that the right branch was the reflection of the left
-%   one, so the data cycle was point-symmetric by construction and the fit
-%   could not see any asymmetry of the measured loop).
+%   The Hysteretic fit builds its "Entire loop" data cycle from the two
+%   measured branches without resampling (extract_left_branch,
+%   extract_right_branch in HystereticUtils.build_ja_data_cycle_core).
 
     [H_neg, M_neg] = extract_left_branch_uniform_arc(-H_in, -M_in, number_points);
     H_right = -H_neg;

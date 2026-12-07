@@ -60,8 +60,8 @@ classdef JAFitUtils
                 % A trial point where k cannot be derived from the coercive
                 % point (e.g. a = 0 on its lower bound: Ms/a * L'(-Hc/a) =
                 % Inf*0) gets k = NaN, which JAFitter's objective scores as
-                % its BIG penalty (no residuals for DFO-LS). Until 2026-12-07
-                % the error escaped and aborted the whole fit.
+                % its BIG penalty (no residuals for DFO-LS), instead of an
+                % error that would abort the whole fit.
                 try
                     p.k = estimate_k_fn(p);
                 catch

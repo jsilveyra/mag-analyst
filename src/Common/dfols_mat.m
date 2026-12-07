@@ -27,8 +27,8 @@ function [x, fval] = dfols_mat(resfun, x0, lb, ub, output_fcn)
 %       this is used for are computed through an adaptive ODE integration,
 %       whose small irregular errors make the smooth defaults (0.5, 0.1,
 %       0.5) shrink the radius too fast and stop early; with the noisy
-%       defaults every LMAG 2026 benchmark fit matched or improved on
-%       BOBYQA's (2026-09-25). Their restarts are not implemented.
+%       defaults every test fit matched or improved on BOBYQA's. Their
+%       restarts are not implemented.
 %   Two practical additions: the step respects the bounds through a small
 %   active-set loop (variables that would leave the box are fixed on it and
 %   the rest re-solved), and a sample point that cannot be evaluated is
@@ -129,8 +129,7 @@ while ~stop && nf < maxfun
             % No evaluable geometry point at this radius (e.g. the model
             % fails far out along a parameter whose other side is a bound):
             % shrink the radius as in the safety phase and try again; stop
-            % only once rho has reached RHOEND. Until 2026-12-07 this
-            % stopped the solver at once, even with Delta >> rho.
+            % only once rho has reached RHOEND, not while Delta >> rho.
             if Delta > rho
                 Delta = max(rho, OMEGA_S * Delta);
             elseif rho > RHOEND

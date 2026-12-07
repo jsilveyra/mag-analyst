@@ -7,10 +7,9 @@ function [H_left, M_left] = extract_left_branch(H_in, M_in)
 %   measurement order, WITHOUT resampling -- every measured point of the
 %   branch, exactly once, as row vectors. Non-finite pairs are dropped.
 %
-%   This is the branch the Hysteretic-fitting tab fits since 2026-09-19
-%   (before, the branch was resampled to the Input tab's N points uniformly
-%   in arc length, see extract_left_branch_uniform_arc, which now delegates
-%   the corner detection to this function and only adds the resampling).
+%   This is the branch the Hysteretic-fitting tab fits.
+%   extract_left_branch_uniform_arc delegates the corner detection to this
+%   function and adds a resampling uniform in arc length.
 %
 %   See also extract_right_branch, extract_left_branch_uniform_arc.
 

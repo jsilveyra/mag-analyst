@@ -590,10 +590,10 @@ classdef PlaygroundUtils
         function values = get_minor_loop_default_values(app)
             % default Htip_i from the measured loop: spaced geometrically
             % between half its coercive field and its tip,
-            % Hl*(Htip/Hl).^[1 2/3 1/3] with Hl = Hc/2 (since 2026-09-26),
-            % so that the three loops stay open and distinct however far
-            % the measured loop is driven into saturation; the former
-            % Htip*[1 2/3 1/3] saturated all three loops when Htip >> Hc.
+            % Hl*(Htip/Hl).^[1 2/3 1/3] with Hl = Hc/2, so that the three
+            % loops stay open and distinct however far the measured loop is
+            % driven into saturation (Htip*[1 2/3 1/3] would saturate all
+            % three when Htip >> Hc).
             % Without a usable Hc (an anhysteretic import, or Htip <= Hc/2)
             % the tips are
             % Htip*[1 2/3 1/3]; without data, a plain 1/2/3 placeholder.
