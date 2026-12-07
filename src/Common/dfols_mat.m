@@ -125,7 +125,21 @@ while ~stop && nf < maxfun
     if size(D, 2) < n || rank(D, 1e-10 * max(1, max(dist))) < n
         d = geometry_direction(D, max(Delta, rho));
         [y, r, f] = eval_near(xk, d);
-        if isempty(y), break; end
+        if isempty(y)
+            % No evaluable geometry point at this radius (e.g. the model
+            % fails far out along a parameter whose other side is a bound):
+            % shrink the radius as in the safety phase and try again; stop
+            % only once rho has reached RHOEND. Until 2026-12-07 this
+            % stopped the solver at once, even with Delta >> rho.
+            if Delta > rho
+                Delta = max(rho, OMEGA_S * Delta);
+            elseif rho > RHOEND
+                Delta = A2 * rho; rho = max(A1 * rho, RHOEND); Delta = max(Delta, rho);
+            else
+                break;
+            end
+            continue;
+        end
         X(:, end + 1) = y; R(:, end + 1) = r; Fv(end + 1) = f; %#ok<AGROW>
         continue;
     end
