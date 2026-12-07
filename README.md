@@ -21,11 +21,11 @@
 
 ## Authors
 
+- Josefina María Silveyra
+- Juan Manuel Conde Garrido
 - Matías Ignacio González
 - Marina Zoe Petean
 - Tomás Francisco González
-- Juan Manuel Conde Garrido
-- Josefina María Silveyra
 
 University of Buenos Aires – CONICET, Buenos Aires, Argentina.
 
