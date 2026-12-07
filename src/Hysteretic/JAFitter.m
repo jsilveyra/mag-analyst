@@ -79,7 +79,15 @@ classdef JAFitter
                 if ~isfinite(params.k)
                     J = BIG; return;
                 end
-                if params.Ms <= 0 || params.a <= 0 || params.k <= 0 || params.c <= 0 || params.c >= 1
+                % Closed bounds k >= 0 and 0 <= c <= 1, as in Conde Garrido
+                % et al. 2026 (penalties only for k < 0, c < 0, c > 1): k = 0
+                % is the anhysteretic curve (solve_ja_monotonic), c = 0 the
+                % purely irreversible model, c = 1 the reversible one; the ODE
+                % and the k estimate are regular at both c limits. Until
+                % 2026-12-07 these three values were rejected although the
+                % bounds allow them, so fits whose c wanted 0 spent most of
+                % their evaluations on rejected points.
+                if params.Ms <= 0 || params.a <= 0 || params.k < 0 || params.c < 0 || params.c > 1
                     J = BIG; return;
                 end
                 % When k is derived from Hc (mask.k_dependent) rather than
@@ -137,7 +145,7 @@ classdef JAFitter
             function r = res_fun_scaled(y)
                 r = [];
                 params = JAFitUtils.unpack_params(y .* scale, map, params_seed, mask, estimate_k_fn);
-                if ~isfinite(params.k) || params.Ms <= 0 || params.a <= 0 || params.k <= 0 || params.c <= 0 || params.c >= 1
+                if ~isfinite(params.k) || params.Ms <= 0 || params.a <= 0 || params.k < 0 || params.c < 0 || params.c > 1
                     return;
                 end
                 if isfield(mask, 'k_dependent') && mask.k_dependent && isfield(bounds, 'k') && ~isempty(bounds.k)
